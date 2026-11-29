@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
@@ -45,12 +46,12 @@ public class WeatherServiceErrorPropagationTests
 
         Assert.Equal("direct", exception.Data[key: WeatherService.ProxyModeDataKey]);
         string requestUrl = Assert.IsType<string>(exception.Data[WeatherService.RequestUrlDataKey]);
-        Assert.Contains("key=****", requestUrl);
-        Assert.DoesNotContain("secretKey", requestUrl);
+        Assert.Contains("key=****", requestUrl, StringComparison.Ordinal);
+        Assert.DoesNotContain("secretKey", requestUrl, StringComparison.Ordinal);
 
         string responseBody = Assert.IsType<string>(exception.Data[WeatherService.UpstreamResponseBodyDataKey]);
         Assert.True(responseBody.Length <= 2048);
-        Assert.EndsWith("...", responseBody);
+        Assert.EndsWith("...", responseBody, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -68,9 +69,9 @@ public class WeatherServiceErrorPropagationTests
 
         Assert.Equal("proxy", exception.Data[WeatherService.ProxyModeDataKey]);
         string sanitizedUrl = Assert.IsType<string>(exception.Data[WeatherService.RequestUrlDataKey]);
-        Assert.DoesNotContain("secret-key", sanitizedUrl);
-        Assert.Contains("key=****", sanitizedUrl);
-        Assert.Contains("API key invalid", exception.Message);
+        Assert.DoesNotContain("secret-key", sanitizedUrl, StringComparison.Ordinal);
+        Assert.Contains("key=****", sanitizedUrl, StringComparison.Ordinal);
+        Assert.Contains("API key invalid", exception.Message, StringComparison.Ordinal);
 
         string upstreamBody = Assert.IsType<string>(exception.Data[WeatherService.UpstreamResponseBodyDataKey]);
         Assert.Equal("{\"error\":{\"message\":\"API key invalid\"}}", upstreamBody);

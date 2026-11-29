@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Globalization;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -28,7 +29,7 @@ public class WeatherServiceParsingTests
         Assert.Equal("Sunny", result.Condition);
         Assert.Equal("1000", result.ConditionCode);
         Assert.Equal("Clear/Sunny", result.ConditionCategory);
-        Assert.Contains("q=47", handler.LastRequest!.RequestUri!.Query);
+        Assert.Contains("q=47", handler.LastRequest!.RequestUri!.Query, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -42,7 +43,7 @@ public class WeatherServiceParsingTests
 
         await service.GetCurrentWeatherAsync("key", "2.3.4.5", null, null);
 
-        Assert.Contains("q=2.3.4.5", handler.LastRequest!.RequestUri!.Query);
+        Assert.Contains("q=2.3.4.5", handler.LastRequest!.RequestUri!.Query, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -61,7 +62,7 @@ public class WeatherServiceParsingTests
             Assert.Equal("33.2", result.TemperatureCelsius);
             Assert.Equal("91.8", result.TemperatureFahrenheit);
             Assert.Equal("33.2°C", result.DisplayTemperature);
-            Assert.Contains("33.2°C", result.ResponseSummary);
+            Assert.Contains("33.2°C", result.ResponseSummary, StringComparison.Ordinal);
         }
         finally
         {
@@ -89,6 +90,6 @@ public class WeatherServiceParsingTests
         Assert.Equal("Overcast", weather.Condition);
         Assert.Equal("1009", weather.ConditionCode);
         Assert.Equal("Cloudy", weather.ConditionCategory);
-        Assert.Contains("q=3.3.3.3", handler.LastRequest!.RequestUri!.Query);
+        Assert.Contains("q=3.3.3.3", handler.LastRequest!.RequestUri!.Query, StringComparison.Ordinal);
     }
 }

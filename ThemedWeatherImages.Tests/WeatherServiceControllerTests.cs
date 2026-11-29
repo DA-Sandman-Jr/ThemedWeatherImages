@@ -69,7 +69,7 @@ public class WeatherServiceControllerTests
         Assert.Equal("The weather service could not complete the request. Please try again shortly.", problem.Detail);
         Assert.False(problem.Extensions.ContainsKey("upstreamRequest"));
         Assert.False(problem.Extensions.ContainsKey("upstreamResponseBody"));
-        Assert.DoesNotContain("API key invalid", problem.Detail);
+        Assert.DoesNotContain("API key invalid", problem.Detail, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -98,8 +98,8 @@ public class WeatherServiceControllerTests
         Assert.Equal(StatusCodes.Status400BadRequest, Assert.IsType<int>(problem.Extensions["upstreamStatus"]));
         Assert.Equal("proxy", Assert.IsType<string>(problem.Extensions["proxyMode"]));
         string upstreamRequest = Assert.IsType<string>(problem.Extensions["upstreamRequest"]);
-        Assert.Contains("key=****", upstreamRequest);
-        Assert.DoesNotContain("test-key", upstreamRequest);
+        Assert.Contains("key=****", upstreamRequest, StringComparison.Ordinal);
+        Assert.DoesNotContain("test-key", upstreamRequest, StringComparison.Ordinal);
         Assert.Equal("{\"error\":{\"message\":\"API key invalid\"}}", Assert.IsType<string>(problem.Extensions["upstreamResponseBody"]));
     }
 
@@ -125,7 +125,7 @@ public class WeatherServiceControllerTests
         Assert.Equal(StatusCodes.Status500InternalServerError, objectResult.StatusCode);
         ProblemDetails problem = Assert.IsType<ProblemDetails>(objectResult.Value);
         Assert.Equal("The weather service is temporarily unavailable. Please try again shortly.", problem.Detail);
-        Assert.DoesNotContain("internal configuration detail", problem.Detail);
+        Assert.DoesNotContain("internal configuration detail", problem.Detail, StringComparison.Ordinal);
     }
 
     private static IOptions<ThemedWeatherImagesOptions> CreateOptions(bool exposeErrorDiagnostics = false)

@@ -23,7 +23,7 @@ public class EndpointConnectivityTests
         string body = await response.Content.ReadAsStringAsync();
 
         Assert.True(response.IsSuccessStatusCode, $"WeatherAPI responded with {(int)response.StatusCode}: {body}");
-        Assert.Contains("\"location\"", body);
+        Assert.Contains("\"location\"", body, StringComparison.Ordinal);
     }
 
     [ManualTriggerUrlFact]
