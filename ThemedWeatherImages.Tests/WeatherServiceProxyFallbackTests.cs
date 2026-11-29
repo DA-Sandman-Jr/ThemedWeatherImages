@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -30,7 +31,7 @@ public class WeatherServiceProxyFallbackTests
         Assert.Equal("Portland", result.LocationName);
         Assert.Equal(1, proxyHandler.RequestCount);
         Assert.Equal(1, directHandler.RequestCount);
-        Assert.Contains("q=45.5,-122.6", directHandler.LastRequest!.RequestUri!.Query);
+        Assert.Contains("q=45.5,-122.6", directHandler.LastRequest!.RequestUri!.Query, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -55,6 +56,6 @@ public class WeatherServiceProxyFallbackTests
         Assert.Equal("12.8°C", weather.DisplayTemperature);
         Assert.Equal(1, proxyHandler.RequestCount);
         Assert.Equal(1, directHandler.RequestCount);
-        Assert.Contains("q=53.3,-6.26", directHandler.LastRequest!.RequestUri!.Query);
+        Assert.Contains("q=53.3,-6.26", directHandler.LastRequest!.RequestUri!.Query, StringComparison.Ordinal);
     }
 }
