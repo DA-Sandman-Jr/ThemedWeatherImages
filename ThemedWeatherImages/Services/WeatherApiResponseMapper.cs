@@ -14,8 +14,8 @@ public static class WeatherApiResponseMapper
 
         string? locationName = location?["name"]?.ToString();
         string? locationCountry = location?["country"]?.ToString();
-        string? temperatureFahrenheit = FormatTemperature(current?["temp_f"]);
-        string? temperatureCelsius = FormatTemperature(current?["temp_c"]);
+        string? temperatureFahrenheit = ReadMeasurement(current, "temp_f");
+        string? temperatureCelsius = ReadMeasurement(current, "temp_c");
         string displayTemperature = BuildDisplayTemperature(locationCountry, temperatureFahrenheit, temperatureCelsius);
 
         string? conditionText = condition?["text"]?.ToString();
@@ -34,7 +34,16 @@ public static class WeatherApiResponseMapper
             conditionCategory,
             locationCountry,
             responseSummary
-        );
+        )
+        {
+            // WeatherAPI reports each measurement in both unit systems, so the
+            // response carries both and the consumer chooses which to show.
+            FeelsLikeFahrenheit = ReadMeasurement(current, "feelslike_f"),
+            FeelsLikeCelsius = ReadMeasurement(current, "feelslike_c"),
+            WindSpeedMph = ReadMeasurement(current, "wind_mph"),
+            WindSpeedKph = ReadMeasurement(current, "wind_kph"),
+            HumidityPercent = ReadMeasurement(current, "humidity"),
+        };
     }
 
     private static string BuildDisplayTemperature(string? locationCountry, string? temperatureFahrenheit, string? temperatureCelsius)
@@ -45,18 +54,19 @@ public static class WeatherApiResponseMapper
             : (temperatureCelsius ?? "N/A") + "\u00b0C";
     }
 
-    // Temperatures are part of the response contract and get parsed by
+    // Measurements are part of the response contract and get parsed by
     // consumers, so the host machine's regional decimal separator must not
     // leak into them.
-    private static string? FormatTemperature(JToken? temperature)
+    private static string? ReadMeasurement(JToken? current, string propertyName)
     {
-        if (temperature is null || temperature.Type == JTokenType.Null)
+        JToken? measurement = current?[propertyName];
+        if (measurement is null || measurement.Type == JTokenType.Null)
         {
             return null;
         }
 
-        return temperature.Type is JTokenType.Float or JTokenType.Integer
-            ? temperature.Value<double>().ToString(CultureInfo.InvariantCulture)
-            : temperature.ToString();
+        return measurement.Type is JTokenType.Float or JTokenType.Integer
+            ? measurement.Value<double>().ToString(CultureInfo.InvariantCulture)
+            : measurement.ToString();
     }
 }

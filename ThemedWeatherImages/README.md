@@ -12,9 +12,22 @@ dotnet add package ThemedWeatherImages
 
 Hosts that register the library expose these public routes:
 
-- `GET /api/weather-service/current` - Returns a JSON payload describing the detected location, a human-readable summary, and a `conditionCategory` string such as `Rain`, `Clear`, or `Snow`.
+- `GET /api/weather-service/current` - Returns a JSON payload describing the detected location, a human-readable summary, and a `conditionCategory` string such as `Rain`, `Clear`, or `Snow`. It also returns current measurements whose units are in the field names (see [Current conditions payload](#current-conditions-payload)).
 - `GET /api/weather-service/current?lat=32.8&lng=-96.8` - Uses explicit coordinates instead of IP-based fallback.
 - `GET /api/weather-images/{fileName}` - Proxies pre-rendered artwork from blob storage.
+
+## Current conditions payload
+
+Each measurement is reported in both unit systems so the frontend can offer its own unit toggle. The values are strings formatted with the invariant culture (`.` decimal separator), ready for `Number(...)`. A field is `null` when the weather provider does not report it, so consumers should handle missing values.
+
+| Field | Unit |
+|---|---|
+| `temperatureFahrenheit` / `temperatureCelsius` | °F / °C |
+| `feelsLikeFahrenheit` / `feelsLikeCelsius` | °F / °C |
+| `windSpeedMph` / `windSpeedKph` | mph / km/h |
+| `humidityPercent` | % relative humidity, 0–100 |
+
+`displayTemperature` is a preformatted string that is in °F for United States locations and °C everywhere else.
 
 ## Read-Side Host Registration
 
